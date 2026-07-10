@@ -3,7 +3,7 @@
   "Name": "Dictionary Pronunciation",
   "Description": "Dictionary.com word pronunciation plugin for STranslate",
   "Author": "boxi-wangji",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Website": "https://github.com/boxi-wangji/STranslate.Plugin.Tts.Dictionary",
   "ExecuteFileName": "STranslate.Plugin.Tts.Dictionary.dll",
   "IconPath": "icon.png"

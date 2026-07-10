@@ -5,6 +5,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
+        <RepositoryUrl>https://github.com/boxi-wangji/STranslate.Plugin.Tts.Dictionary</RepositoryUrl>
         <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
         <AssemblyName>STranslate.Plugin.Tts.Dictionary</AssemblyName>
 

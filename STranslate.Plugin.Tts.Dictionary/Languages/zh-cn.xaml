@@ -2,5 +2,5 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="STranslate_Plugin_Tts_Dictionary_Notice">无需配置。使用 Dictionary.com 的英文单词录音，不支持句子。</sys:String>
+    <sys:String x:Key="STranslate_Plugin_Tts_Dictionary_Notice">来源 Dictionary.com 单词录音，仅支持录音库里的英文单词，不支持英语句子和中文。没有发音表示尚未录入该词的发音。</sys:String>
 </ResourceDictionary>

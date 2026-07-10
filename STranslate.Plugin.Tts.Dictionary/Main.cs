@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -38,35 +39,58 @@ public sealed partial class Main : ITtsPlugin
 
     public async Task PlayAudioAsync(string text, CancellationToken cancellationToken = default)
     {
-        var word = NormalizeWord(text);
-        if (_audioCache.TryGetValue(word, out var cachedAudio))
-        {
-            await Context.AudioPlayer.PlayAsync(cachedAudio, cancellationToken);
+        if (!TryNormalizeWord(text, out var word))
             return;
+
+        try
+        {
+            if (_audioCache.TryGetValue(word, out var cachedAudio))
+            {
+                await Context.AudioPlayer.PlayAsync(cachedAudio, cancellationToken);
+                return;
+            }
+
+            var options = CreateRequestOptions(BrowseOrigin);
+            var pageUrl = BrowseOrigin + Uri.EscapeDataString(word);
+            var html = await Context.HttpService.GetAsync(pageUrl, options, cancellationToken);
+            var headwordMatch = HeadwordRegex().Match(html);
+            if (!headwordMatch.Success ||
+                !string.Equals(
+                    WebUtility.HtmlDecode(headwordMatch.Groups["word"].Value).Trim(),
+                    word,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var match = AudioPathRegex().Match(html);
+            if (!match.Success)
+                return;
+
+            var audioPath = WebUtility.HtmlDecode(match.Groups["path"].Value).TrimStart('/');
+            var audioUrl = AudioOrigin + audioPath;
+            var audio = await Context.HttpService.GetAsBytesAsync(
+                audioUrl,
+                CreateRequestOptions(pageUrl),
+                cancellationToken);
+
+            if (audio.Length == 0)
+                return;
+
+            if (_audioCache.Count >= MaxCacheEntries)
+                _audioCache.Clear();
+            _audioCache[word] = audio;
+
+            await Context.AudioPlayer.PlayAsync(audio, cancellationToken);
         }
-
-        var options = CreateRequestOptions(BrowseOrigin);
-        var pageUrl = BrowseOrigin + Uri.EscapeDataString(word);
-        var html = await Context.HttpService.GetAsync(pageUrl, options, cancellationToken);
-        var match = AudioPathRegex().Match(html);
-        if (!match.Success)
-            throw new InvalidOperationException($"Dictionary.com 没有找到 {word} 的发音。");
-
-        var audioPath = WebUtility.HtmlDecode(match.Groups["path"].Value).TrimStart('/');
-        var audioUrl = AudioOrigin + audioPath;
-        var audio = await Context.HttpService.GetAsBytesAsync(
-            audioUrl,
-            CreateRequestOptions(pageUrl),
-            cancellationToken);
-
-        if (audio.Length == 0)
-            throw new InvalidOperationException($"Dictionary.com 返回了空的发音文件：{word}");
-
-        if (_audioCache.Count >= MaxCacheEntries)
-            _audioCache.Clear();
-        _audioCache[word] = audio;
-
-        await Context.AudioPlayer.PlayAsync(audio, cancellationToken);
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Context.Logger.LogWarning(ex, "Dictionary pronunciation was not available");
+        }
     }
 
     public void Dispose()
@@ -75,12 +99,10 @@ public sealed partial class Main : ITtsPlugin
         _settingUi = null;
     }
 
-    private static string NormalizeWord(string text)
+    private static bool TryNormalizeWord(string text, out string word)
     {
-        var word = text.Trim().ToLowerInvariant();
-        if (!EnglishWordRegex().IsMatch(word))
-            throw new InvalidOperationException("Dictionary 发音仅支持单个英文单词。");
-        return word;
+        word = text.Trim().ToLowerInvariant();
+        return EnglishWordRegex().IsMatch(word);
     }
 
     private static Options CreateRequestOptions(string referer) => new()
@@ -99,4 +121,7 @@ public sealed partial class Main : ITtsPlugin
 
     [GeneratedRegex("data-audiosrc\\s*=\\s*[\\\"'](?<path>[^\\\"']+\\.mp3)[\\\"']", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AudioPathRegex();
+
+    [GeneratedRegex("<h1[^>]*\\bid\\s*=\\s*['\"]hdr-headword-[^'\"]*['\"][^>]*>(?<word>[^<]+)</h1>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HeadwordRegex();
 }
