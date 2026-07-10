@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <LangVersion>preview</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnableWindowsTargeting>true</EnableWindowsTargeting>
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+        <AssemblyName>STranslate.Plugin.Tts.Dictionary</AssemblyName>
+
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+        <DebugSymbols>true</DebugSymbols>
+        <DebugType>portable</DebugType>
+        <Optimize>false</Optimize>
+        <OutputPath>..\.artifacts\Debug\Plugins\STranslate.Plugin.Tts.Dictionary\</OutputPath>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+        <DebugType>none</DebugType>
+        <Optimize>true</Optimize>
+        <OutputPath>..\.artifacts\</OutputPath>
+        <EnableAutoPackage>true</EnableAutoPackage>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Content Include="Languages\*.*">
+            <Generator>MSBuild:Compile</Generator>
+            <SubType>Designer</SubType>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+        <Content Include="icon.png">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+        <Content Include="plugin.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="STranslate.Plugin" Version="1.0.13" />
+    </ItemGroup>
+
+    <Target Name="CleanExtraDlls" AfterTargets="Build">
+        <ItemGroup>
+            <RedundantDlls Include="$(OutputPath)CommunityToolkit.Mvvm.dll" />
+            <RedundantDlls Include="$(OutputPath)iNKORE.UI.WPF*.dll" />
+            <RedundantDlls Include="$(OutputPath)Microsoft.Extensions*.dll" />
+            <RedundantDlls Include="$(OutputPath)STranslate.Plugin.dll" />
+        </ItemGroup>
+        <Delete Files="@(RedundantDlls)" />
+    </Target>
+
+</Project>

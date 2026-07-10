@@ -1,0 +1,6 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="STranslate_Plugin_Tts_Dictionary_Notice">无需配置。使用 Dictionary.com 的英文单词录音，不支持句子。</sys:String>
+</ResourceDictionary>
